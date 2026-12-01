@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B1F3A">
+<title>PocketPilot</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root { --navy:#0B1F3A; --green:#2ECC71; --bg:#ffffff; --text:#0B1F3A; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0B1F3A; --text:#ffffff; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:flex; flex-direction:column;
+         align-items:center; justify-content:center; padding:24px; text-align:center;
+         font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+         background:var(--bg); color:var(--text); }
+  .logo { width:96px; height:96px; border-radius:24px; background:var(--navy);
+          display:flex; align-items:center; justify-content:center; margin-bottom:20px;
+          border:2px solid var(--green); }
+  .logo span { width:40px; height:40px; border-radius:50%; background:var(--green); }
+  h1 { margin:0 0 8px; font-size:2rem; }
+  p { margin:0 0 24px; font-size:1.1rem; max-width:320px; line-height:1.5; }
+  #status { font-weight:600; color:var(--green); min-height:1.5em; }
+  button { min-height:48px; padding:0 28px; border:0; border-radius:12px;
+           background:var(--green); color:var(--navy); font-size:1rem; font-weight:700; }
+</style>
+</head>
+<body>
+  <div class="logo"><span></span></div>
+  <h1>PocketPilot</h1>
+  <p>Hello! Your money planner is on its way.</p>
+  <button id="installBtn" hidden>Install app</button>
+  <div id="status" role="status"></div>
+
+<script>
+  // Offline support
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").then(
+      () => { document.getElementById("status").textContent = "Ready to work offline"; },
+      () => { document.getElementById("status").textContent = "Offline mode unavailable"; }
+    );
+  }
+  // Install button (Chrome on Android)
+  let deferred;
+  const btn = document.getElementById("installBtn");
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault(); deferred = e; btn.hidden = false;
+  });
+  btn.addEventListener("click", async () => {
+    if (!deferred) return;
+    deferred.prompt(); await deferred.userChoice; deferred = null; btn.hidden = true;
+  });
+</script>
+</body>
+</html>
